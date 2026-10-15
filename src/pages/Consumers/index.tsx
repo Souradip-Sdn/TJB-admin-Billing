@@ -61,7 +61,6 @@ export default function ConsumerList() {
         onOpenChange={setDialogOpen}
         onSubmit={(data) => {
           console.log('New consumer registered:', data)
-          // TODO: persist to Supabase
         }}
       />
     </div>

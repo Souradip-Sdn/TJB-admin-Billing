@@ -15,21 +15,11 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
-import { supabase } from "@/lib/supabase" // Import the client created above
-
-// Domain appended to bare usernames (e.g. "admin" -> "admin@tjb.gov.in").
-// Configurable via env so it always matches whatever domain your seeded/
-// real accounts actually use — mismatch here was previously hardcoded and
-// silently caused "Invalid Login Credentials" for bare-username logins.
-const ADMIN_EMAIL_DOMAIN = import.meta.env.VITE_ADMIN_EMAIL_DOMAIN || "tjb.gov.in"
+import { setAuthToken, setUserInfo } from "@/lib/auth"
 
 const formSchema = z.object({
-  username: z.string().min(3, {
-    message: "Username, Email, or Phone must be at least 3 characters.",
-  }),
-  password: z.string().min(6, {
-    message: "Password must be at least 6 characters.",
-  }),
+  username: z.string().min(1, { message: "Email is required." }),
+  password: z.string().min(1, { message: "Password is required." }),
   rememberMe: z.boolean().default(false).optional(),
 })
 
@@ -46,69 +36,73 @@ export default function AdminLogin() {
   })
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    const { username, password } = values;
+    const { username, password } = values
 
     toast.promise(
       (async () => {
-        let loginIdentifier = username.trim();
-        let authResponse;
+        const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
+        const endpoint = (import.meta.env.VITE_API_ENDPOINT_FOR_LOGIN ?? '').replace(/^\/+/, '')
 
-        // STEP 1: Determine Auth Payload and Sign In
-        if (loginIdentifier.includes('@')) {
-          authResponse = await supabase.auth.signInWithPassword({
-            email: loginIdentifier,
-            password: password,
-          });
-        } else if (/^\+?[0-9]{10,14}$/.test(loginIdentifier)) {
-          if (loginIdentifier.length === 10) {
-            loginIdentifier = `+91${loginIdentifier}`;
-          }
-          authResponse = await supabase.auth.signInWithPassword({
-            phone: loginIdentifier,
-            password: password,
-          });
-        } else {
-          // Append configured domain for bare usernames
-          authResponse = await supabase.auth.signInWithPassword({
-            email: `${loginIdentifier}@${ADMIN_EMAIL_DOMAIN}`,
-            password: password,
-          });
+        if (!baseUrl || !endpoint) {
+          throw new Error('Login API not configured. Check VITE_API_BASE_URL and VITE_API_ENDPOINT_FOR_LOGIN in .env')
         }
 
-        const { data: authData, error: authError } = authResponse;
+        const url = `${baseUrl}/${endpoint}`
 
-        if (authError) {
-          throw new Error(authError.message || 'Invalid Login Credentials');
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          // Send strictly as 'email' per backend requirements
+          body: JSON.stringify({
+            email: username.trim(),
+            password
+          }),
+        })
+
+        // Try to parse JSON regardless of status code
+        let body: any = {}
+        try { body = await response.json() } catch { /* non-JSON body */ }
+
+        if (!response.ok) {
+          throw new Error(
+            body?.message || body?.error || body?.detail ||
+            `Login failed (HTTP ${response.status})`
+          )
         }
 
-        if (!authData.session) {
-          throw new Error('Authentication failed. No active session created.');
+        // Extract token and user info based on the backend's response structure
+        const token: string =
+          body?.session?.access_token ||
+          body?.access_token ||
+          body?.accessToken ||
+          body?.token ||
+          body?.data?.access_token ||
+          body?.data?.token ||
+          body?.jwt ||
+          body?.access ||
+          response.headers.get('Authorization')?.replace('Bearer ', '') ||
+          ''
+
+        if (!token) {
+          console.error('Login response body:', body)
+          throw new Error(
+            'Authentication succeeded but no token was found. Response: ' + 
+            JSON.stringify(body).substring(0, 100)
+          )
         }
 
-        // STEP 2: Call DB RPC via Supabase Client
-        // The Supabase client automatically attaches the user's JWT to this request
-        const { data: routingData, error: routingError } = await supabase.rpc('login_routing');
+        // Persist token + user info
+        setAuthToken(token)
+        const userInfo = body?.session?.user || body?.user || body?.data?.user || body?.admin || body?.data || {}
+        setUserInfo(typeof userInfo === 'object' ? userInfo : { raw: userInfo })
 
-        if (routingError) {
-          // Sign the user out locally if the routing fails
-          await supabase.auth.signOut();
-          throw new Error(routingError.message || 'Routing failed. Please contact support.');
-        }
-
-        // Enforce Admin/Staff Portal Restriction
-        if (routingData.role === 'consumer') {
-          await supabase.auth.signOut();
-          throw new Error('Access Denied: This portal is for Administrators and Staff only.');
-        }
-
-        // STEP 3: Route User
-        navigate(routingData.redirect_url);
-        return routingData.message || 'Welcome back!';
+        navigate('/admin/dashboard')
+        return body?.message || 'Welcome back!'
       })(),
       {
-        loading: 'Authenticating...',
+        loading: 'Authenticating…',
         success: (message) => message,
-        error: (err) => err.message,
+        error: (err: Error) => err.message,
       }
     )
   }
@@ -117,7 +111,6 @@ export default function AdminLogin() {
     <div className="flex min-h-screen">
       {/* Left Side: Artwork/Branding */}
       <div className="hidden lg:flex w-1/2 bg-primary items-center justify-center p-12 text-primary-foreground relative overflow-hidden">
-        {/* Abstract Background Element */}
         <div className="absolute inset-0 opacity-10">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full">
             <path d="M0,50 C30,80 70,20 100,50 L100,100 L0,100 Z" fill="white" />
@@ -164,9 +157,9 @@ export default function AdminLogin() {
                 name="username"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Username / Email / Phone</FormLabel>
+                    <FormLabel>Email Address</FormLabel>
                     <FormControl>
-                      <Input placeholder="admin or +91..." {...field} />
+                      <Input type="email" placeholder="admin@example.com" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

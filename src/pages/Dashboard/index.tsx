@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Progress } from "@/components/ui/progress"
 import { motion } from "framer-motion"
 import { MapPin, CheckCircle2 } from "lucide-react"
-import { useNavigate } from "react-router-dom"
+
 import ConsumerTable from "@/components/ConsumerTable"
 
 const zoneCards = [
@@ -71,7 +71,7 @@ const itemVariants = {
 }
 
 export default function Dashboard() {
-  const navigate = useNavigate()
+
   const [selectedZone, setSelectedZone] = useState('all')
 
   return (
@@ -123,7 +123,7 @@ export default function Dashboard() {
                     </div>
                     <div>
                       <p className="text-[11px] text-muted-foreground uppercase tracking-wider">Inactive</p>
-                      <p className="text-sm font-semibold text-destructive">{zone.inactive.toLocaleString()}</p>
+                      <p className="text-sm font-semibold text-rose-500 dark:text-rose-400">{zone.inactive.toLocaleString()}</p>
                     </div>
                   </div>
 

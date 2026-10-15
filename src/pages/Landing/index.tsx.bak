@@ -1,0 +1,308 @@
+import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
+import {
+  ChevronDown, ChevronLeft, ChevronRight, Menu, X,
+  Moon, Sun, Search, ArrowUp
+} from 'lucide-react'
+import { useTheme } from 'next-themes'
+
+export default function Landing() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const { resolvedTheme, setTheme } = useTheme()
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  return (
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans transition-colors duration-300">
+
+      {/* Tricolor top strip */}
+      <div className="flex w-full" style={{ height: '4px' }}>
+        <div className="flex-1" style={{ background: '#FF9933' }} />
+      </div>
+      {/* Top Utility Bar */}
+      <div className="hidden lg:flex bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-xs px-6 xl:px-12 justify-between items-center text-slate-600 dark:text-slate-300 transition-colors duration-300">
+        <div className="flex items-center">
+          {/* Indian Flag with proper Ashoka Chakra */}
+          <svg
+            viewBox="0 0 90 60"
+            xmlns="http://www.w3.org/2000/svg"
+            preserveAspectRatio="none"
+            className="mr-3 flex-shrink-0"
+            style={{ width: '58px', height: '35px', display: 'block' }}
+          >
+            {/* Saffron stripe */}
+            <rect x="0" y="0" width="90" height="20" fill="#FF9933" />
+            {/* White stripe */}
+            <rect x="0" y="20" width="90" height="20" fill="#FFFFFF" />
+            {/* Green stripe */}
+            <rect x="0" y="40" width="90" height="20" fill="#138808" />
+            {/* Ashoka Chakra - navy blue wheel with 24 spokes */}
+            <circle cx="45" cy="30" r="8" fill="none" stroke="#000080" strokeWidth="1.2" />
+            <circle cx="45" cy="30" r="1.5" fill="#000080" />
+            {Array.from({ length: 24 }).map((_, i) => {
+              const angle = (i * 360) / 24
+              const rad = (angle * Math.PI) / 180
+              const x2 = 45 + 7.5 * Math.sin(rad)
+              const y2 = 30 - 7.5 * Math.cos(rad)
+              return <line key={i} x1="45" y1="30" x2={x2} y2={y2} stroke="#000080" strokeWidth="0.7" />
+            })}
+          </svg>
+        </div>
+        <div className="flex items-center">
+          <button
+            onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+            className="flex items-center justify-center p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-all duration-300"
+            title="Toggle theme"
+            aria-label="Toggle theme"
+          >
+            {mounted && resolvedTheme === 'dark' ? (
+              <Sun size={16} className="text-amber-500 transition-transform duration-300 rotate-0 hover:rotate-45" />
+            ) : (
+              <Moon size={16} className="text-slate-600 dark:text-slate-400 transition-transform duration-300 hover:-rotate-12" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Main Header */}
+      <header className="bg-white dark:bg-slate-900 py-4 px-4 md:px-6 xl:px-12 flex justify-between items-center border-b border-slate-100 dark:border-slate-800 transition-colors duration-300">
+        <div className="flex items-center gap-3 md:gap-5">
+          <img
+            src="/jal-board-logo.png"
+            alt="Tripura Jal Board Logo"
+            className="w-12 h-12 md:w-16 md:h-16 object-contain rounded-full border border-blue-900/10 dark:border-white/10 p-0.5 bg-white"
+          />
+          <div>
+            <h1 className="text-xl md:text-3xl font-bold text-[#1a2f4c] dark:text-slate-100 tracking-tight leading-tight">
+              TRIPURA JAL BOARD
+            </h1>
+            <p className="text-[10px] md:text-xs text-slate-500 dark:text-slate-400 font-bold tracking-widest uppercase mt-0.5">
+              Government of Tripura
+            </p>
+          </div>
+        </div>
+
+        {/* Desktop Header Right Side */}
+        <div className="hidden lg:flex items-center gap-8">
+          <div className="flex items-center gap-3 bg-white p-1.5 rounded-lg border border-slate-200 shadow-sm">
+            {/* Logos */}
+            <img src="/right-logo-1.png" alt="Azadi ka Amrit Mahotsav" className="h-10 object-contain" />
+            <img src="/right-logo-2.png" alt="Make in India" className="h-10 object-contain" />
+            <img src="/right-logo-3.png" alt="Digital India" className="h-10 object-contain" />
+            {/* Ashoka Stambha */}
+            <img src="/ashok%20stambha.png" alt="Ashoka Stambha" className="h-10 object-contain" />
+          </div>
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="Search here"
+              className="pl-5 pr-10 py-2.5 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-[#1a2f4c] dark:focus:border-primary focus:ring-1 focus:ring-[#1a2f4c] dark:focus:ring-primary w-[280px] transition-all"
+            />
+            <Search className="absolute right-4 top-3 text-slate-400 dark:text-slate-500" size={16} />
+          </div>
+        </div>
+
+        {/* Mobile Actions */}
+        <div className="flex lg:hidden items-center gap-2">
+          <button
+            onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+            className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 rounded-full transition-all"
+            aria-label="Toggle theme"
+          >
+            {mounted && resolvedTheme === 'dark' ? (
+              <Sun size={20} className="text-amber-500" />
+            ) : (
+              <Moon size={20} className="text-slate-600 dark:text-slate-400" />
+            )}
+          </button>
+          <button
+            className="text-[#1a2f4c] dark:text-slate-200 p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
+      </header>
+
+      {/* Navigation Bar */}
+      <nav className={`bg-white dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800 text-[#1a2f4c] dark:text-slate-200 font-semibold text-[13px] relative z-20 transition-colors duration-300 ${mobileMenuOpen ? 'block' : 'hidden lg:block'}`}>
+        <div className="flex flex-col lg:flex-row lg:items-center justify-center max-w-[1600px] mx-auto px-4 lg:px-0">
+          <a href="#" className="px-4 py-3.5 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-left lg:text-center border-b lg:border-b-0 border-slate-100 dark:border-slate-800">Home</a>
+
+          <div className="relative group">
+            <button className="w-full lg:w-auto px-4 py-3.5 hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center justify-between lg:justify-center gap-1.5 text-left border-b lg:border-b-0 border-slate-100 dark:border-slate-800">
+              Water Quality Dashboard <ChevronDown size={14} className="text-slate-400" />
+            </button>
+            <div className="lg:absolute top-full left-0 bg-slate-50 lg:bg-white dark:bg-slate-800 text-[#1a2f4c] dark:text-slate-200 lg:shadow-xl lg:border border-slate-200 dark:border-slate-700 min-w-[260px] hidden group-hover:block transition-all z-50 rounded-b-md overflow-hidden">
+              <a href="#" className="block px-8 lg:px-4 py-3 hover:bg-slate-100 dark:hover:bg-slate-700 lg:hover:bg-slate-50 lg:dark:hover:bg-slate-700 border-b border-slate-100 dark:border-slate-700 text-[13px]">Test Report of WTPs</a>
+              <a href="#" className="block px-8 lg:px-4 py-3 hover:bg-slate-100 dark:hover:bg-slate-700 lg:hover:bg-slate-50 lg:dark:hover:bg-slate-700 text-[13px]">Test Report of Consumer Connections</a>
+            </div>
+          </div>
+
+          <a href="#" className="px-4 py-3.5 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-left lg:text-center border-b lg:border-b-0 border-slate-100 dark:border-slate-800">Track Application Status</a>
+          <a href="#" className="px-4 py-3.5 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-left lg:text-center border-b lg:border-b-0 border-slate-100 dark:border-slate-800">Third Party Verification</a>
+          <a href="#" className="px-4 py-3.5 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-left lg:text-center border-b lg:border-b-0 border-slate-100 dark:border-slate-800">Public Dashboard</a>
+          <Link to="/consumer-login" className="px-4 py-3.5 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-left lg:text-center border-b lg:border-b-0 border-slate-100 dark:border-slate-800">Consumer Login</Link>
+          <a href="#" className="px-4 py-3.5 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-left lg:text-center border-b lg:border-b-0 border-slate-100 dark:border-slate-800">Pay Bill</a>
+          <div className="lg:ml-auto flex flex-col lg:flex-row">
+
+            <a href="/login" className="px-6 py-3.5 bg-orange-50 dark:bg-orange-950/20 lg:bg-transparent text-orange-600 dark:text-orange-400 hover:text-orange-700 hover:bg-orange-100 lg:hover:bg-slate-50 lg:dark:hover:bg-slate-800 transition-colors font-bold text-left lg:text-center lg:border-l border-slate-200 dark:border-slate-800">
+              Department Login
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      {/* Main Content (Retained from previous build) */}
+      <main className="flex-1 p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto w-full mt-4 mb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Outage Calendar Card */}
+          <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col min-h-[300px] transition-colors duration-300">
+            <div className="bg-primary py-3 px-4 text-center">
+              <h2 className="text-primary-foreground font-bold text-lg">Outage Calendar</h2>
+            </div>
+            <div className="p-4 flex-1 flex flex-col">
+              <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
+                <table className="w-full text-sm text-center">
+                  <thead>
+                    <tr className="bg-primary text-primary-foreground">
+                      <th className="py-2.5 px-2 font-semibold border-r border-primary-foreground/20 whitespace-nowrap">Ward No.</th>
+                      <th className="py-2.5 px-2 font-semibold border-r border-primary-foreground/20 whitespace-nowrap">Date</th>
+                      <th className="py-2.5 px-2 font-semibold border-r border-primary-foreground/20 whitespace-nowrap">Start Time</th>
+                      <th className="py-2.5 px-2 font-semibold border-r border-primary-foreground/20 whitespace-nowrap">End Time</th>
+                      <th className="py-2.5 px-2 font-semibold whitespace-nowrap">Reason</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colSpan={5} className="py-8 text-slate-500 dark:text-slate-400 font-medium text-center">
+                        No record(s) found
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div className="flex items-center justify-between mt-auto pt-4 text-slate-400 dark:text-slate-500">
+                <button className="p-1.5 hover:text-slate-700 dark:hover:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 rounded"><ChevronLeft className="w-5 h-5" /></button>
+                <div className="h-1.5 flex-1 mx-4 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div className="h-full bg-slate-400 dark:bg-slate-600 w-1/4 rounded-full"></div>
+                </div>
+                <button className="p-1.5 hover:text-slate-700 dark:hover:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 rounded"><ChevronRight className="w-5 h-5" /></button>
+              </div>
+            </div>
+          </div>
+
+          {/* Notifications Card */}
+          <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col min-h-[300px] transition-colors duration-300">
+            <div className="bg-primary py-3 px-4 text-center">
+              <h2 className="text-primary-foreground font-bold text-lg">Notifications</h2>
+            </div>
+            <div className="p-4 flex-1 flex items-center justify-center text-slate-400 dark:text-slate-500">
+              <p className="text-sm">No new notifications</p>
+            </div>
+          </div>
+
+          {/* Inspection Reports Card */}
+          <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col min-h-[300px] transition-colors duration-300">
+            <div className="bg-primary py-3 px-4 text-center">
+              <h2 className="text-primary-foreground font-bold text-lg">Inspection Reports</h2>
+            </div>
+            <div className="p-4 flex-1 flex items-center justify-center text-slate-400 dark:text-slate-500">
+              <p className="text-sm">No inspection reports available</p>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      {/* Main Footer */}
+      <footer className="bg-[#185e6d] dark:bg-[#0b2930] text-white pt-12 pb-0 mt-auto transition-colors duration-300">
+        <div className="max-w-[1600px] mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+
+          {/* Column 1: Branding & Description */}
+          <div>
+            <div className="flex items-center gap-3 mb-5">
+              <img src="/jal-board-logo.png" className="w-12 h-12 bg-white rounded-full p-0.5 shadow-sm" alt="Tripura Jal Board Logo" />
+              <h3 className="text-xl font-bold tracking-tight">Tripura Jal Board</h3>
+            </div>
+            <p className="text-sm text-[#a4c9d1] dark:text-[#7fa7b0] leading-relaxed pr-4">
+              The Board has been established to discharge the functions of water supply and sewerage within Urban Local Body areas of Tripura.
+            </p>
+          </div>
+
+          {/* Column 2: Navigation */}
+          <div>
+            <h4 className="text-[#f97316] dark:text-orange-400 text-[17px] font-semibold mb-5">Navigation</h4>
+            <ul className="space-y-3 text-sm text-[#a4c9d1] dark:text-[#7fa7b0]">
+              <li><a href="#" className="hover:text-white flex items-center gap-2 transition-colors"><ChevronRight size={14} className="text-[#f97316] dark:text-orange-400" /> Home</a></li>
+              <li><a href="#" className="hover:text-white flex items-center gap-2 transition-colors"><ChevronRight size={14} className="text-[#f97316] dark:text-orange-400" /> Water Quality Dashboard</a></li>
+              <li><a href="#" className="hover:text-white flex items-center gap-2 transition-colors"><ChevronRight size={14} className="text-[#f97316] dark:text-orange-400" /> Test Report of WTPs</a></li>
+              <li><a href="#" className="hover:text-white flex items-center gap-2 transition-colors"><ChevronRight size={14} className="text-[#f97316] dark:text-orange-400" /> Test Report of Consumer Connections</a></li>
+              <li><a href="#" className="hover:text-white flex items-center gap-2 transition-colors"><ChevronRight size={14} className="text-[#f97316] dark:text-orange-400" /> Track Application Status</a></li>
+              <li><a href="#" className="hover:text-white flex items-center gap-2 transition-colors"><ChevronRight size={14} className="text-[#f97316] dark:text-orange-400" /> Third Party Verification</a></li>
+            </ul>
+          </div>
+
+          {/* Column 3: Services & Portal */}
+          <div>
+            <h4 className="text-[#f97316] dark:text-orange-400 text-[17px] font-semibold mb-5">Services &amp; Portal</h4>
+            <ul className="space-y-3 text-sm text-[#a4c9d1] dark:text-[#7fa7b0]">
+              <li><a href="#" className="hover:text-white flex items-center gap-2 transition-colors"><ChevronRight size={14} className="text-[#f97316] dark:text-orange-400" /> Public Dashboard</a></li>
+              <li><Link to="/consumer-login" className="hover:text-white flex items-center gap-2 transition-colors"><ChevronRight size={14} className="text-[#f97316] dark:text-orange-400" /> Consumer Login</Link></li>
+              <li><a href="#" className="hover:text-white flex items-center gap-2 transition-colors"><ChevronRight size={14} className="text-[#f97316] dark:text-orange-400" /> Pay Bill</a></li>
+              <li><Link to="/login" className="hover:text-white flex items-center gap-2 transition-colors"><ChevronRight size={14} className="text-[#f97316] dark:text-orange-400" /> Department Login</Link></li>
+            </ul>
+          </div>
+
+          {/* Column 4: Contact */}
+          <div>
+            <h4 className="text-[#f97316] dark:text-orange-400 text-[17px] font-semibold mb-5">Contact</h4>
+            <p className="text-sm text-[#a4c9d1] dark:text-[#7fa7b0] mb-3">Shri Sitangshu Chakraborty, Nodal Officer</p>
+            <div className="inline-block bg-[#227282] dark:bg-[#154e59] px-4 py-2 rounded-md mb-4 text-sm font-medium border border-[#2d8799] dark:border-[#1e616f] shadow-inner text-white">
+              +91-381-2329301
+            </div>
+            <p className="text-sm text-[#a4c9d1] dark:text-[#7fa7b0] mb-5 hover:text-white cursor-pointer transition-colors">ceo.tjb2020@gmail.com</p>
+            <div className="flex items-center gap-3">
+              <button className="w-9 h-9 rounded-full border border-[#2d8799] dark:border-[#1e616f] flex items-center justify-center hover:bg-[#227282] dark:hover:bg-[#154e59] hover:text-white text-[#a4c9d1] dark:text-[#7fa7b0] transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg>
+              </button>
+              <button className="w-9 h-9 rounded-full border border-[#2d8799] dark:border-[#1e616f] flex items-center justify-center hover:bg-[#227282] dark:hover:bg-[#154e59] hover:text-white text-[#a4c9d1] dark:text-[#7fa7b0] transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z" /></svg>
+              </button>
+              <button className="w-9 h-9 rounded-full border border-[#2d8799] dark:border-[#1e616f] flex items-center justify-center hover:bg-[#227282] dark:hover:bg-[#154e59] hover:text-white text-[#a4c9d1] dark:text-[#7fa7b0] transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33 2.78 2.78 0 0 0 1.94 2c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.33 29 29 0 0 0-.46-5.33z" /><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" /></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Footer Bar */}
+        <div className="bg-[#124956] dark:bg-[#071c21] py-3.5 relative transition-colors duration-300">
+          <div className="max-w-[1600px] mx-auto px-6 md:px-12 flex flex-col lg:flex-row items-center justify-between text-[11px] md:text-xs text-[#8abdc8] dark:text-[#5f8c96]">
+            <div className="flex flex-col md:flex-row items-center gap-2 md:gap-5 mb-4 lg:mb-0 text-center md:text-left">
+              <p>Copyright © 2026 - All Rights Reserved - Tripura Jal Board | Government of Tripura</p>
+            </div>
+
+            {/* Small Emblems Bar */}
+            <div className="flex items-center gap-5 bg-white p-1 rounded pr-12 lg:pr-1 transition-colors duration-300">
+              <img src="/right-logo-1.png" alt="Emblem 1" className="h-6 object-contain" />
+              <img src="/right-logo-2.png" alt="Emblem 2" className="h-6 object-contain" />
+              <img src="/right-logo-3.png" alt="Emblem 3" className="h-6 object-contain" />
+            </div>
+          </div>
+
+          {/* Scroll to top button */}
+          <button
+            className="absolute right-6 -top-5 w-10 h-10 bg-[#185e6d] dark:bg-[#0b2930] rounded-full flex items-center justify-center text-white border border-[#2d8799] dark:border-[#1e616f] hover:bg-[#227282] dark:hover:bg-[#154e59] hover:scale-105 transition-all shadow-lg"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            aria-label="Scroll to top"
+          >
+            <ArrowUp size={20} />
+          </button>
+        </div>
+      </footer>
+    </div>
+  )
+}

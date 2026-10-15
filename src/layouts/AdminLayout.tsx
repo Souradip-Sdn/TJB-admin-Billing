@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -11,8 +11,11 @@ import {
   Menu,
   Search,
   Bell,
-  ChevronRight
+  ChevronRight,
+  Sun,
+  Moon
 } from 'lucide-react'
+import { useTheme } from 'next-themes'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -26,6 +29,8 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { clearAuthToken, getUserInfo } from '@/lib/auth'
+import { playSidebarSound } from '@/lib/audio'
 
 const sidebarNavItems = [
   { title: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
@@ -36,10 +41,17 @@ const sidebarNavItems = [
 ]
 
 export default function AdminLayout() {
-  const [isCollapsed, setIsCollapsed] = useState(false)
+  const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(true)
   const [isLogoutOpen, setIsLogoutOpen] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
+  const userInfo = getUserInfo()
+  const { resolvedTheme, setTheme } = useTheme()
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   // Generate breadcrumbs based on pathname
   const pathnames = location.pathname.split('/').filter((x) => x)
@@ -49,22 +61,22 @@ export default function AdminLayout() {
   }).filter(b => b.name !== 'Admin')
 
   const handleLogout = () => {
-    // Perform logout logic here
+    clearAuthToken()
     setIsLogoutOpen(false)
     navigate('/login')
   }
 
-  const SidebarContent = () => (
+  const SidebarContent = ({ collapsed = false }: { collapsed?: boolean }) => (
     <div className="flex flex-col h-full bg-card border-r">
       <div className="p-4 flex items-center gap-3 border-b">
         <img
           src="/jal-board-logo.png"
           alt="Tripura Jal Board"
-          className="w-10 h-10 rounded-full shrink-0 object-contain"
+          className="w-10 h-10 rounded-full shrink-0 object-contain dark:bg-white dark:p-0.5"
         />
         <motion.div
           initial={false}
-          animate={{ opacity: isCollapsed ? 0 : 1, width: isCollapsed ? 0 : 'auto' }}
+          animate={{ opacity: collapsed ? 0 : 1, width: collapsed ? 0 : 'auto' }}
           className="overflow-hidden"
         >
           <p className="font-bold text-sm leading-tight whitespace-nowrap text-foreground">Tripura Jal Board</p>
@@ -86,7 +98,7 @@ export default function AdminLayout() {
                 <item.icon className="w-5 h-5 shrink-0" />
                 <motion.span
                   initial={false}
-                  animate={{ opacity: isCollapsed ? 0 : 1, width: isCollapsed ? 0 : 'auto' }}
+                  animate={{ opacity: collapsed ? 0 : 1, width: collapsed ? 0 : 'auto' }}
                   className="whitespace-nowrap overflow-hidden text-sm"
                 >
                   {item.title}
@@ -105,7 +117,7 @@ export default function AdminLayout() {
           <LogOut className="w-5 h-5 shrink-0" />
           <motion.span
             initial={false}
-            animate={{ opacity: isCollapsed ? 0 : 1, width: isCollapsed ? 0 : 'auto' }}
+            animate={{ opacity: collapsed ? 0 : 1, width: collapsed ? 0 : 'auto' }}
             className="whitespace-nowrap overflow-hidden text-sm font-medium"
           >
             Logout
@@ -120,17 +132,18 @@ export default function AdminLayout() {
       {/* Desktop Sidebar */}
       <motion.aside
         initial={false}
-        animate={{ width: isCollapsed ? 80 : 260 }}
-        className="hidden md:block z-20 shrink-0 relative"
+        animate={{ width: isDesktopCollapsed ? 80 : 260 }}
+        onMouseEnter={() => {
+          if (isDesktopCollapsed) playSidebarSound(true)
+          setIsDesktopCollapsed(false)
+        }}
+        onMouseLeave={() => {
+          if (!isDesktopCollapsed) playSidebarSound(false)
+          setIsDesktopCollapsed(true)
+        }}
+        className="hidden md:block z-20 shrink-0 relative transition-all duration-300"
       >
-        <SidebarContent />
-        {/* Collapse Toggle */}
-        <button
-          onClick={() => setIsCollapsed(!isCollapsed)}
-          className="absolute -right-3 top-8 bg-card border rounded-full p-1 shadow-sm hover:bg-muted"
-        >
-          <ChevronRight className={`w-4 h-4 transition-transform duration-300 ${isCollapsed ? '' : 'rotate-180'}`} />
-        </button>
+        <SidebarContent collapsed={isDesktopCollapsed} />
       </motion.aside>
 
       {/* Main Content */}
@@ -146,13 +159,13 @@ export default function AdminLayout() {
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" className="p-0 w-64">
-                <SidebarContent />
+                <SidebarContent collapsed={false} />
               </SheetContent>
             </Sheet>
 
             {/* Logo + Panel Name visible on mobile, hidden on desktop (desktop uses sidebar) */}
             <div className="flex items-center gap-2.5 md:hidden">
-              <img src="/jal-board-logo.png" alt="Jal Board" className="w-8 h-8 rounded-full object-contain" />
+              <img src="/jal-board-logo.png" alt="Jal Board" className="w-8 h-8 rounded-full object-contain dark:bg-white dark:p-0.5" />
               <div className="leading-tight">
                 <p className="text-xs font-bold text-foreground">Tripura Jal Board</p>
                 <p className="text-[10px] text-muted-foreground">Admin Panel</p>
@@ -186,6 +199,21 @@ export default function AdminLayout() {
               />
             </div>
 
+            {/* Theme Toggle */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+              className="text-muted-foreground hover:text-foreground rounded-full transition-all duration-300"
+              aria-label="Toggle theme"
+            >
+              {mounted && resolvedTheme === 'dark' ? (
+                <Sun className="w-5 h-5 text-amber-500 transition-transform duration-300 rotate-0 hover:rotate-45" />
+              ) : (
+                <Moon className="w-5 h-5 transition-transform duration-300 hover:-rotate-12" />
+              )}
+            </Button>
+
             <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-foreground">
               <Bell className="w-5 h-5" />
               <span className="absolute top-2 right-2.5 w-2 h-2 bg-destructive rounded-full border border-card" />
@@ -196,15 +224,23 @@ export default function AdminLayout() {
                 <Button variant="ghost" className="relative h-8 w-8 rounded-full">
                   <Avatar className="h-8 w-8 border">
                     <AvatarImage src="" alt="Admin" />
-                    <AvatarFallback className="bg-primary/10 text-primary font-medium text-xs">AD</AvatarFallback>
+                    <AvatarFallback className="bg-primary/10 text-primary font-medium text-xs">
+                      {userInfo?.name
+                        ? userInfo.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase()
+                        : userInfo?.username?.slice(0, 2).toUpperCase() || 'AD'}
+                    </AvatarFallback>
                   </Avatar>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-56" align="end" forceMount>
                 <DropdownMenuLabel className="font-normal">
                   <div className="flex flex-col space-y-1">
-                    <p className="text-sm font-medium leading-none">Super Admin</p>
-                    <p className="text-xs leading-none text-muted-foreground">admin@jalboard.gov.in</p>
+                    <p className="text-sm font-medium leading-none">
+                      {userInfo?.name || userInfo?.username || 'Admin'}
+                    </p>
+                    <p className="text-xs leading-none text-muted-foreground">
+                      {userInfo?.email || userInfo?.mobile_no || '—'}
+                    </p>
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
@@ -246,7 +282,7 @@ export default function AdminLayout() {
               You will need to re-enter your credentials to access the billing system again.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter className="mt-4 gap-2 sm:gap-0">
+          <DialogFooter className="mt-4 gap-2 sm:gap-2">
             <Button variant="outline" onClick={() => setIsLogoutOpen(false)}>Cancel</Button>
             <Button variant="destructive" onClick={handleLogout}>Logout</Button>
           </DialogFooter>
